@@ -72,3 +72,56 @@ scripts/test_security_fuzz_workflow.py` checks passed with CPython 3.15.2. The e
 Co-Researcher bootstrap executable named in AGENTS.md is absent in this environment. No
 replacement was installed and no bootstrap completion is claimed. Existing native Rust
 and publication gates remain pending for the actual source head.
+
+## Dependency-policy follow-through — 17 December 2026
+
+The user-authorized inbox repair extends this PR's maintenance scope to
+`Cargo.lock` and this task record. The observer workflow is unchanged.
+
+### Bounded lock repair
+
+The dependency-policy failure on the prior source reported a yanked
+`pin-project-lite 0.2.17`. An actual Cargo 1.88.0 invocation of
+`cargo update -p pin-project-lite --precise 0.2.19` changed only that package's
+version and checksum. The authenticated crates.io index reports 0.2.19 as
+not yanked, with Rust 1.37 as its minimum version and checksum
+`f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe`.
+
+The updated lock passes `cargo metadata --locked --no-deps --format-version 1`.
+The exact registry checksum, non-yanked status and isolated lock delta were
+checked separately. These are dependency-resolution checks; no full Rust
+compile, runtime-test pass or all-green security result is inferred.
+
+### Unresolved chrono migration task
+
+[The original dependency-policy failure](https://github.com/edithatogo/foi-process/actions/runs/46930610726/job/143637884257)
+also reports
+[RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543).
+The advisory covers every chrono version and lists no patched release.
+Updating a chrono patch version therefore cannot resolve this gate.
+
+The current lock contains 23 packages that depend on chrono, including
+foi-process itself, two Arrow generations, Polars, Rust4PM `process_mining`,
+DuckDB, Parquet, schemars and serde_with. Direct repository use includes
+`src/contracts/temporal.rs` and `src/parquet.rs`. This requires a coordinated
+temporal-contract and dependency migration, including the optional feature
+graph.
+
+Pending maintenance work under the current T13 and interoperability ownership:
+
+- [ ] Inventory current temporal parsing, offset handling, event ordering,
+  serialization and schema behavior for the default and every optional feature set.
+- [ ] Review the maintained alternatives named by RustSec against those existing
+  contracts, and identify compatible releases or migrations for every locked
+  chrono consumer. Preserve Rust4PM and archive interoperability boundaries.
+- [ ] Add behavior regressions for the selected migration before changing runtime
+  code; preserve existing wire/schema/provenance behavior or explicitly version
+  a reviewed breaking change.
+- [ ] Migrate the direct and transitive graph, then qualify MSRV, feature
+  combinations, replay/interop tests and the unchanged dependency-policy gate
+  on the actual resulting head.
+
+The current repair adds no advisory exception and changes no security policy.
+The chrono finding remains a merge blocker. The completed historical T13
+qualification and separate source-rights, privacy and publication gates retain
+their original scope.
