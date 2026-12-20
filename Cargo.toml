@@ -2,7 +2,7 @@
 name = "foi-process"
 version = "0.2.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "Apache-2.0"
 repository = "https://github.com/edithatogo/foi-process"
 description = "Rust-first event spine, replay engine, and Rust4PM integration for FOI process intelligence"
