@@ -19,13 +19,7 @@ jobs:
     env:
       DATASET_ID: edithatogo/foi-process-event-logs-bounded
       SPACE_ID: edithatogo/foi-process-explorer-free
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@v2
-        with:
-          egress-policy: audit
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -35,7 +29,6 @@ jobs:
       - name: Verify bounded release scope and checksums
         run: |
           set -euo pipefail
-          test -n "${HF_TOKEN:-}" || { echo 'HF_TOKEN is missing or unavailable to this workflow'; exit 1; }
           classification=$(jq -r .classification data/bounded-real-release-150-200/manifest.json)
           event_log_complete=$(jq -r .event_log_complete data/bounded-real-release-150-200/manifest.json)
           publication=$(jq -r .publication data/bounded-real-release-150-200/manifest.json)
@@ -49,7 +42,11 @@ jobs:
       - name: Install pinned Hugging Face client
         run: python -m pip install --disable-pip-version-check --require-hashes -r requirements-hf-publish.txt
       - name: Upload bounded dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          set -euo pipefail
+          test -n "${HF_TOKEN:-}" || { echo 'HF_TOKEN is missing or unavailable to this workflow'; exit 1; }
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
@@ -83,7 +80,11 @@ jobs:
           separate from the Apache-2.0 repository code licence.
           EOF
       - name: Upload bounded dashboard
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          set -euo pipefail
+          test -n "${HF_TOKEN:-}" || { echo 'HF_TOKEN is missing or unavailable to this workflow'; exit 1; }
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
